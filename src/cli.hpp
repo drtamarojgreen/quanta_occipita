@@ -21,8 +21,13 @@ struct Config {
     std::string lang          = "cpp";       // support more languages
     std::string gitignorePath;               // item 99
     std::string remoteName    = "origin";    // item 55
+    std::string sddRepoPath;                 // target repository for standalone structural SDD generation
+    std::string sddDir        = "test/sdd";  // relative output directory for SDD suite
 
     bool noTests      = false;
+    bool noSdd        = false;
+    bool wireMakefile = false;
+    bool runSdd       = false;
     bool dryRun       = false;
     bool force        = false;
     bool quiet        = false;
@@ -154,8 +159,15 @@ inline Config CLI::parse(int argc, char* argv[]) {
     cfg.lang          = getArg(args, "--lang",        cfg.lang);
     cfg.gitignorePath = getArg(args, "--gitignore-path", cfg.gitignorePath);
     cfg.remoteName    = getArg(args, "--remote-name", cfg.remoteName);
+    cfg.sddRepoPath   = getArg(args, "--sdd-repo",
+                        getArg(args, "--build-sdd",
+                        getArg(args, "--add-sdd", cfg.sddRepoPath)));
+    cfg.sddDir        = getArg(args, "--sdd-dir", cfg.sddDir);
 
     cfg.noTests       = hasFlag(args, "--no-tests");
+    cfg.noSdd         = hasFlag(args, "--no-sdd");
+    cfg.wireMakefile  = hasFlag(args, "--wire-makefile");
+    cfg.runSdd        = hasFlag(args, "--run-sdd");
     cfg.dryRun        = hasFlag(args, "--dry-run");
     cfg.force         = hasFlag(args, "--force")    || hasFlag(args, "-f");
     cfg.quiet         = hasFlag(args, "--quiet")    || hasFlag(args, "--silent");
@@ -229,6 +241,7 @@ OUTPUT
 
 GENERATION
   --no-tests               Skip test/ directory and Catch2 skeletons
+  --no-sdd                 Skip structural SDD test suite generation
   --no-config              Skip config.yaml generation
   --no-docs                Skip docs/ directory generation
   --header-guard           Use #ifndef guards instead of #pragma once
@@ -282,10 +295,19 @@ INFO
   --version, -v            Print version
   --help,    -h            Print this help
 
+STRUCTURAL SDD (ANY REPOSITORY)
+  --sdd-repo     <path>    Build structural SDD test suite for an existing repository
+  --build-sdd    <path>    Alias for --sdd-repo
+  --add-sdd      <path>    Alias for --sdd-repo
+  --sdd-dir      <relpath> Relative path for generated SDD suite (default: test/sdd)
+  --wire-makefile          Append an sdd_tests target to the target repo's Makefile
+  --run-sdd                Compile and run the SDD self-test and facts suite after generation
+
 EXAMPLES
   quanta_occipita --module QuantaCortex
   quanta_occipita -m QuantaThalamus --no-tests --license apache2
   quanta_occipita -m QuantaGlia --dry-run
   quanta_occipita -m QuantaSensa --author "Ada Lovelace" --email ada@quanta.dev
+  quanta_occipita --sdd-repo /path/to/any/repo --wire-makefile --run-sdd
 )";
 }

@@ -9,6 +9,7 @@ QuantaOccipita is a developer tool designed to bootstrap and accelerate the deve
 - **Git Integration**: Prompts the user to initialize a git repository, commit the generated files, and push to a remote branch.
 - **Issue Templates**: Generates `.github/ISSUE_TEMPLATE/` with templates for bug reports, feature requests, and ethical concerns.
 - **Unit Test Skeletons**: Creates a `test/` directory with minimal test files using Catch2.
+- **Structural SDD Test Suites (for Any Repository)**: Analyzes any existing or newly bootstrapped repository and generates a complete Sorrel Specification-by-Data (`test/sdd/`) suite modeled after `quanta_lista` — including `sdd.h`, `fact_utils.{h,cpp}`, isolated cross-platform `sdd_runner.cpp`, reusable `StructuralCards.cpp`, repository-specific `facts/structure.facts` and `facts/boundaries.facts`, and harness trustworthiness self-tests (`selftest/run_selftest.sh` and `run_selftest.ps1`).
 - **Documentation Indexing**: Updates the central `README.md` to index the new module's documentation.
 - **Persistent Configuration**: Saves author identity and defaults in `.quanta_config`.
 - **Timestamped Directories**: Option to append timestamps to module folders.
@@ -40,9 +41,26 @@ This will produce the `quanta_occipita` executable.
 
 Common options:
 - `--no-tests`: Skip test directory generation.
+- `--no-sdd`: Skip structural SDD test suite generation.
 - `--dry-run`: Preview changes.
 - `--license mit`: Specify license (mit, apache2, gpl3).
 - `--author "Name"`: Set author name.
+
+#### Add Structural SDD Tests to Any Existing Repository
+
+Point `quanta_occipita` at any repository (C++, Python, Rust, Go, JavaScript/TypeScript, or generic) to analyze its layout and generate a complete `quanta_lista`-style structural SDD suite under `test/sdd/`:
+
+```bash
+./quanta_occipita --sdd-repo /path/to/any/repo
+```
+
+Useful SDD options:
+- `--sdd-repo <path>` (aliases: `--build-sdd`, `--add-sdd`): Target an existing repository.
+- `--sdd-dir <relpath>`: Custom relative output directory inside the repository (default: `test/sdd`).
+- `--wire-makefile`: Append an `sdd_tests` target to the target repository's root `Makefile`.
+- `--run-sdd`: Compile and run the harness self-test and generated `.facts` scenarios immediately.
+- `--force`: Overwrite existing SDD files.
+- `--dry-run`: Preview generated SDD files without writing.
 
 ### Legacy PowerShell Script
 

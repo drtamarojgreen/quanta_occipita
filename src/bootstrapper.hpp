@@ -8,6 +8,7 @@
 #include "components/generators.hpp"
 #include "components/skeletons.hpp"
 #include "components/manager.hpp"
+#include "components/sdd_builder.hpp"
 
 #include <filesystem>
 #include <vector>
@@ -25,9 +26,10 @@ public:
           git_manager_(cfg),
           generators_(cfg, log_),
           skeletons_(cfg),
-          manager_(cfg, generators_) {}
+          manager_(cfg, generators_),
+          sdd_builder_(cfg, log_) {}
 
-    void run();
+    bool run();
     void cleanup();
 
 private:
@@ -37,6 +39,7 @@ private:
     Generators generators_;
     Skeletons skeletons_;
     Manager manager_;
+    SddBuilder sdd_builder_;
 
     std::vector<std::string> log_;
 
@@ -63,10 +66,32 @@ inline void Bootstrapper::cleanup() {
     }
 }
 
-inline void Bootstrapper::run() {
-    if (cfg_.listTemplates) { listTemplates(); return; }
+inline bool Bootstrapper::run() {
+    if (cfg_.listTemplates) { listTemplates(); return true; }
     if (!cfg_.profile.empty()) manager_.loadProfile();
-    if (!validator_.checkEnvironment()) return;
+
+    if (!cfg_.sddRepoPath.empty()) {
+        fs::path targetRepo(cfg_.sddRepoPath);
+        if (!fs::exists(targetRepo) || !fs::is_directory(targetRepo)) {
+            Console::error("Target repository directory not found: " + targetRepo.string());
+            return false;
+        }
+        if (!cfg_.dryRun && !validator_.checkPermissions(targetRepo)) {
+            Console::error("No write permission for target repository: " + targetRepo.string());
+            return false;
+        }
+        RepoProfile profile = sdd_builder_.buildForRepository(targetRepo);
+        if (cfg_.report && !cfg_.dryRun) {
+            fs::path rp = targetRepo / "quanta_report.txt";
+            std::ofstream f(rp);
+            f << "Structural SDD Report for " << profile.name << "\nFiles:\n";
+            for (auto& l : log_) f << l << "\n";
+            Console::success("Report written.");
+        }
+        return true;
+    }
+
+    if (!validator_.checkEnvironment()) return false;
 
     fs::path root = rootPath();
     if (!cfg_.dryRun) {
@@ -76,10 +101,10 @@ inline void Bootstrapper::run() {
                 for ([[maybe_unused]] auto& e : fs::directory_iterator(root)) { nonEmpty = true; break; }
             }
             if (nonEmpty) {
-                if (cfg_.quiet) { Console::error("Directory non-empty. Use --force."); return; }
+                if (cfg_.quiet) { Console::error("Directory non-empty. Use --force."); return false; }
                 std::cout << "\033[33m[!] Directory not empty. Continue? (Y/N): \033[0m";
                 std::string res; std::getline(std::cin, res);
-                if (res != "Y" && res != "y") { Console::info("Aborted."); return; }
+                if (res != "Y" && res != "y") { Console::info("Aborted."); return false; }
             }
         }
         makeDir(root);
@@ -121,6 +146,10 @@ inline void Bootstrapper::run() {
 
     skeletons_.genAdaptiveSkeletons(root);
 
+    if (!cfg_.noTests && !cfg_.noSdd) {
+        sdd_builder_.buildForRepository(root);
+    }
+
     if (!cfg_.skipGit) git_manager_.handleGit(root);
     if (cfg_.hooks) manager_.runPostGenHook(root);
 
@@ -139,6 +168,7 @@ inline void Bootstrapper::run() {
         for (auto& l : log_) f << l << "\n";
         Console::success("Report written.");
     }
+    return true;
 }
 
 inline fs::path Bootstrapper::rootPath() const {

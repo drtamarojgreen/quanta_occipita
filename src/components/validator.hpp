@@ -38,7 +38,11 @@ public:
     }
 
     bool checkCompiler() {
+#ifdef _WIN32
+        int ret = std::system("g++ --version >NUL 2>&1");
+#else
         int ret = std::system("g++ --version >/dev/null 2>&1");
+#endif
         return ret == 0;
     }
 
@@ -54,7 +58,11 @@ public:
 
         if (cfg_.progress) Console::progressStep("Checking environment");
 
+#ifdef _WIN32
+        int gitCheck = std::system("git --version >NUL 2>&1");
+#else
         int gitCheck = std::system("git --version >/dev/null 2>&1");
+#endif
         if (gitCheck != 0) {
             Console::error("Git is not found in PATH. Please install Git.");
             return false;

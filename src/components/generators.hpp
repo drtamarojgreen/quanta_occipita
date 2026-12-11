@@ -185,6 +185,7 @@ inline void Generators::genRootReadme(const fs::path& root) {
 }
 
 inline void Generators::updateRootReadme(const fs::path& root) {
+    (void)root;
     fs::path rr = fs::path(cfg_.outputPath) / "README.md";
     if (fs::exists(rr) && !cfg_.dryRun) {
         std::ofstream f(rr, std::ios::app);

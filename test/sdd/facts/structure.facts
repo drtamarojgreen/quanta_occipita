@@ -1,0 +1,272 @@
+# quanta_occipita Structural Facts
+# Each expected value comes from a specification, cited on each Spec line, and never from what the
+# code happens to do. A scenario that fails is reporting a difference to resolve: change the code,
+# or decide the specification is wrong and say why. Do not change an expectation just to pass.
+Situation: Structural verification of quanta_occipita
+
+Scenario: Repository provides the src directory
+Spec: docs/plan.md; directory layout
+Card: repo_path_exists
+Is Path = src
+Expect Exists = yes
+Expect Kind = dir
+
+Scenario: Repository provides the docs directory
+Spec: docs/plan.md; directory layout
+Card: repo_path_exists
+Is Path = docs
+Expect Exists = yes
+Expect Kind = dir
+
+Scenario: Repository provides the test directory
+Spec: docs/plan.md; directory layout
+Card: repo_path_exists
+Is Path = test
+Expect Exists = yes
+Expect Kind = dir
+
+Scenario: Repository includes README.md
+Spec: docs/plan.md; repository root contract
+Card: repo_file_nonempty
+Is Path = README.md
+Expect Exists = yes
+Expect NonEmpty = yes
+
+Scenario: Repository includes LICENSE
+Spec: docs/plan.md; repository root contract
+Card: repo_file_nonempty
+Is Path = LICENSE
+Expect Exists = yes
+Expect NonEmpty = yes
+
+Scenario: Repository includes Makefile
+Spec: docs/plan.md; repository root contract
+Card: repo_file_nonempty
+Is Path = Makefile
+Expect Exists = yes
+Expect NonEmpty = yes
+
+Scenario: Repository includes sorrel_checkins.md
+Spec: docs/plan.md; repository root contract
+Card: repo_file_nonempty
+Is Path = sorrel_checkins.md
+Expect Exists = yes
+Expect NonEmpty = yes
+
+Scenario: Repository includes sorrel_checkouts.md
+Spec: docs/plan.md; repository root contract
+Card: repo_file_nonempty
+Is Path = sorrel_checkouts.md
+Expect Exists = yes
+Expect NonEmpty = yes
+
+Scenario: Directory src contains .cpp source files
+Spec: docs/plan.md; source tree organization
+Card: repo_dir_has_extension
+Is Dir = src
+Is Extension = .cpp
+Expect HasMatches = yes
+
+Scenario: Directory src contains .hpp source files
+Spec: docs/plan.md; source tree organization
+Card: repo_dir_has_extension
+Is Dir = src
+Is Extension = .hpp
+Expect HasMatches = yes
+
+Scenario: Directory test contains .cpp source files
+Spec: docs/plan.md; source tree organization
+Card: repo_dir_has_extension
+Is Dir = test
+Is Extension = .cpp
+Expect HasMatches = yes
+
+Scenario: Directory test contains .hpp source files
+Spec: docs/plan.md; source tree organization
+Card: repo_dir_has_extension
+Is Dir = test
+Is Extension = .hpp
+Expect HasMatches = yes
+
+Scenario: Header src/bootstrapper.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/bootstrapper.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/cli.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/cli.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/components/generators.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/components/generators.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/components/git_manager.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/components/git_manager.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/components/manager.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/components/manager.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/components/sdd_builder.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/components/sdd_builder.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/components/skeletons.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/components/skeletons.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/components/validator.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/components/validator.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/console.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/console.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Header src/licenses.hpp maintains its include guard
+Spec: docs/plan.md; C++ header hygiene
+Card: repo_header_guard
+Is Path = src/licenses.hpp
+Expect HasGuard = yes
+Expect GuardStyle = pragma_once
+
+Scenario: Makefile exposes the all target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = all
+Expect HasTarget = yes
+
+Scenario: Makefile exposes the test target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = test
+Expect HasTarget = yes
+
+Scenario: Makefile exposes the test_cli target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = test_cli
+Expect HasTarget = yes
+
+Scenario: Makefile exposes the test_validator target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = test_validator
+Expect HasTarget = yes
+
+Scenario: Makefile exposes the test_sdd_builder target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = test_sdd_builder
+Expect HasTarget = yes
+
+Scenario: Makefile exposes the test_structural target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = test_structural
+Expect HasTarget = yes
+
+Scenario: Makefile exposes the sdd_tests target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = sdd_tests
+Expect HasTarget = yes
+
+Scenario: Makefile exposes the clean target
+Spec: Makefile; build contract
+Card: repo_makefile_target
+Is Path = Makefile
+Is Target = clean
+Expect HasTarget = yes
+
+Scenario: README documents the Features section
+Spec: README.md; documentation structure
+Card: repo_doc_section
+Is Path = README.md
+Is Heading = Features
+Expect HasSection = yes
+
+Scenario: README documents the Requirements section
+Spec: README.md; documentation structure
+Card: repo_doc_section
+Is Path = README.md
+Is Heading = Requirements
+Expect HasSection = yes
+
+Scenario: README documents the Building (C++ Implementation) section
+Spec: README.md; documentation structure
+Card: repo_doc_section
+Is Path = README.md
+Is Heading = Building (C++ Implementation)
+Expect HasSection = yes
+
+Scenario: README documents the Usage section
+Spec: README.md; documentation structure
+Card: repo_doc_section
+Is Path = README.md
+Is Heading = Usage
+Expect HasSection = yes
+
+Scenario: README documents the Contributing section
+Spec: README.md; documentation structure
+Card: repo_doc_section
+Is Path = README.md
+Is Heading = Contributing
+Expect HasSection = yes
+
+Scenario: README documents the Future Enhancements section
+Spec: README.md; documentation structure
+Card: repo_doc_section
+Is Path = README.md
+Is Heading = Future Enhancements
+Expect HasSection = yes
+
+Scenario: Documentation file docs/enhancements.md is present and non-empty
+Spec: docs/enhancements.md; documentation completeness
+Card: repo_file_nonempty
+Is Path = docs/enhancements.md
+Expect Exists = yes
+Expect NonEmpty = yes
+
+Scenario: Documentation file docs/plan.md is present and non-empty
+Spec: docs/plan.md; documentation completeness
+Card: repo_file_nonempty
+Is Path = docs/plan.md
+Expect Exists = yes
+Expect NonEmpty = yes
+

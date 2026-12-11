@@ -42,11 +42,16 @@ int main(int argc, char* argv[]) {
         Console::printBanner(cfg.bannerText);
     }
 
-    if (cfg.moduleName.empty()) {
-        cfg.moduleName = cli.promptModuleName();
-    }
+    if (cfg.sddRepoPath.empty()) {
+        if (cfg.moduleName.empty()) {
+            cfg.moduleName = cli.promptModuleName();
+        }
 
-    if (!cli.validateModuleName(cfg.moduleName)) {
+        if (!cli.validateModuleName(cfg.moduleName)) {
+            Console::error("Invalid module name. Use alphanumeric characters and underscores only.");
+            return 1;
+        }
+    } else if (!cfg.moduleName.empty() && !cli.validateModuleName(cfg.moduleName)) {
         Console::error("Invalid module name. Use alphanumeric characters and underscores only.");
         return 1;
     }
@@ -57,15 +62,23 @@ int main(int argc, char* argv[]) {
         Console::warn("--- Dry Run Mode: No files will be written ---");
     }
 
-    bootstrapper.run();
+    bool ok = bootstrapper.run();
 
     if (g_terminated) {
         bootstrapper.cleanup();
         return 1;
     }
 
+    if (!ok) {
+        return 1;
+    }
+
     if (!cfg.quiet) {
-        Console::success("QuantaOccipita bootstrap complete!");
+        if (!cfg.sddRepoPath.empty()) {
+            Console::success("QuantaOccipita structural SDD generation complete!");
+        } else {
+            Console::success("QuantaOccipita bootstrap complete!");
+        }
     }
 
     return 0;

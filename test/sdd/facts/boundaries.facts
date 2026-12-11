@@ -1,0 +1,31 @@
+# quanta_occipita Structural Boundaries and Hygiene Facts
+# Architectural restrictions and repository hygiene invariants verified against the source tree.
+Situation: Architectural boundaries and hygiene for quanta_occipita
+
+Scenario: Source tree holds no compiled object or library artifacts
+Spec: sorrel_checkouts.md; no binary artifacts in repository
+Card: repo_no_forbidden_files
+Is Dir = src
+Is ForbiddenExtensions = .o,.obj,.a,.so,.dll,.dylib
+Expect ForbiddenCount = 0
+
+Scenario: Relative paths staying within the repository root are accepted
+Spec: security boundary; path normalization
+Card: repo_path_traversal_safe
+Is CandidatePath = src/safe_file.txt
+Expect EscapesRoot = no
+
+Scenario: Paths climbing above the repository root are rejected
+Spec: security boundary; path traversal check
+Card: repo_path_traversal_safe
+Is CandidatePath = ../../outside.txt
+Expect EscapesRoot = yes
+
+Scenario: Source tree contains no unresolved merge conflict markers
+Spec: repository hygiene; clean source files
+Card: repo_boundary_no_match
+Is Dir = src
+Is Pattern = ^<<<<<<<
+Is AllowedFiles =
+Expect ViolationCount = 0
+
